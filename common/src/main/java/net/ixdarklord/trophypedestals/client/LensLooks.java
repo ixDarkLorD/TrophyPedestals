@@ -173,7 +173,7 @@ public final class LensLooks {
         double x = pos.getX() + 0.5, y = pos.getY() + 0.95 + height, z = pos.getZ() + 0.5;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.player.distanceToSqr(x, y, z) > (REACH + 2.0 * size) * (REACH + 2.0 * size)) return;
-        float time = level.getGameTime();
+        float time = PedestalRenderer.clock(level, 0.0F);
         RandomSource random = level.getRandom();
         double a = random.nextDouble() * Math.PI * 2.0, cos = Math.cos(a), sin = Math.sin(a);
         switch (lens) {
