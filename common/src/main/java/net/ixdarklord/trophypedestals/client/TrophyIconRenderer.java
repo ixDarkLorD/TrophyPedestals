@@ -26,6 +26,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
@@ -55,8 +56,11 @@ public final class TrophyIconRenderer implements SpecialModelRenderer<TrophyIcon
     };
     private static final Set<EntityType<?>> UNDRAWABLE = ConcurrentHashMap.newKeySet();
 
+    private static @Nullable Level mobsFrom;
+
     public static void forgetMobs() {
         MOBS.clear();
+        mobsFrom = null;
     }
 
     private static final int MAX_MOBS = 512;
@@ -123,8 +127,12 @@ public final class TrophyIconRenderer implements SpecialModelRenderer<TrophyIcon
         EntityType<?> type = trophy.type();
         if (minecraft.level == null || type == null || UNDRAWABLE.contains(type)) return false;
         try {
+            if (minecraft.level != mobsFrom) {
+                MOBS.clear();
+                mobsFrom = minecraft.level;
+            }
             Entity mob = MOBS.get(trophy);
-            if (mob == null || mob.level() != minecraft.level) {
+            if (mob == null) {
                 mob = EntityRenderStates.create(type, minecraft.level);
                 if (mob == null) return false;
                 DrawnMobs.numbered(mob);

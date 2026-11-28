@@ -8,6 +8,7 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import net.ixdarklord.coolcatcore.api.event.v2.client.ClientPlayerEvents;
 import net.ixdarklord.trophypedestals.TrophyPedestalsMod;
 import net.ixdarklord.trophypedestals.api.PedestalRarities;
 import net.ixdarklord.trophypedestals.api.PedestalRarity;
@@ -45,6 +46,14 @@ public final class MobTrophyCategory implements IRecipeCategory<MobTrophyCategor
     private static final float VIEW_PITCH = 30.0F * Mth.DEG_TO_RAD, VIEW_BODY = 225.0F, MOB_MARGIN = 0.9F;
     private static final int COMMON_TEXT = 0xFF4E5560;
     private static final Map<EntityType<?>, Optional<LivingEntity>> MOBS = new HashMap<>();
+    private static @Nullable Level mobsFrom;
+
+    static {
+        ClientPlayerEvents.LEAVE.register(player -> {
+            MOBS.clear();
+            mobsFrom = null;
+        });
+    }
 
     private final IGuiHelper gui;
     private final IDrawable icon;
@@ -149,8 +158,12 @@ public final class MobTrophyCategory implements IRecipeCategory<MobTrophyCategor
     private static @Nullable LivingEntity mob(EntityType<?> type) {
         Level level = Minecraft.getInstance().level;
         if (level == null) return null;
+        if (level != mobsFrom) {
+            MOBS.clear();
+            mobsFrom = level;
+        }
         Optional<LivingEntity> mob = MOBS.get(type);
-        if (mob == null || mob.isPresent() && mob.get().level() != level) {
+        if (mob == null) {
             Entity made;
             try {
                 made = type.create(level);
