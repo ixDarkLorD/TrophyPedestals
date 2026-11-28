@@ -80,6 +80,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -196,6 +197,12 @@ public final class PedestalRenderer implements BlockEntityRenderer<PedestalBlock
                 lines.add(mob.date().copy().withStyle(ChatFormatting.DARK_GRAY));
             }
         });
+    }
+
+    private static final long CLOCK_TICKS = 72000L;
+
+    public static float clock(Level level, float partialTicks) {
+        return (float) (level.getGameTime() % CLOCK_TICKS) + partialTicks;
     }
 
     public static boolean flourishes(PedestalBlockEntity pedestal) {
@@ -427,8 +434,13 @@ public final class PedestalRenderer implements BlockEntityRenderer<PedestalBlock
     }
 
     private static float baseScale(Entity mob, Fit fit) {
-        // Scale is limited by whichever is tighter: horizontal reach or height.
-        float scale = Math.min(1.0F, Math.min(MOB_REACH * reachRoom(fit) / Math.max(0.05F, fit.reach()), MOB_HEIGHT * heightRoom(fit) / fit.tall()));
+        float scale;
+        if (big(fit)) {
+            scale = Math.min(1.0F, Math.min(MOB_REACH * reachRoom(fit) / Math.max(0.05F, fit.reach()), MOB_HEIGHT * heightRoom(fit) / fit.tall()));
+        } else {
+            float extent = Math.max(Math.max(fit.tall(), fit.height()), LENGTH_WEIGHT * 2.0F * fit.reach());
+            scale = Math.min(1.0F, MOB_HEIGHT / Math.max(0.05F, extent));
+        }
         MobDisplayData.Display display = MobDisplays.of(mob.getType());
         if (display == null) return scale;
         return (display.size() > 0.0F ? display.size() : scale) * display.scale();
@@ -468,6 +480,7 @@ public final class PedestalRenderer implements BlockEntityRenderer<PedestalBlock
     }
 
     private static final float WIDE_ROOM = 2.4F, WIDE_PARTS_ROOM = 3.0F, BIG_REACH = 2.6F, BIG_HEIGHT = 1.5F, BIG_SIZE = 3.0F;
+    private static final float LENGTH_WEIGHT = 0.85F;
 
     static float modelTurn(EntityRenderState shown) {
         return shown instanceof EnderDragonRenderState ? 180.0F : 0.0F;
@@ -791,9 +804,9 @@ public final class PedestalRenderer implements BlockEntityRenderer<PedestalBlock
         state.glassLens = LensLooks.lens(pedestal);
         state.bareWell = state.glassLens == null && !pedestal.isTrophy() && pedestal.leaderboard() == null;
         state.powerFade = pedestal.getLevel() != null
-                ? socketFade(pedestal, pedestal.displayed(), pedestal.getLevel().getGameTime() + partialTicks) : 1.0F;
+                ? socketFade(pedestal, pedestal.displayed(), clock(pedestal.getLevel(), partialTicks)) : 1.0F;
         state.socketGlow = state.bareWell ? state.powerFade : 0.0F;
-        state.socketTime = pedestal.getLevel() != null ? pedestal.getLevel().getGameTime() + partialTicks : 0.0F;
+        state.socketTime = pedestal.getLevel() != null ? clock(pedestal.getLevel(), partialTicks) : 0.0F;
         state.lensTint = state.glassLens == Lens.CLEAR ? ARGB.opaque(Lens.dyed(pedestal.lens())) : 0xFFFFFFFF;
         double farther = reach(pedestal);
         if (cameraPosition.distanceToSqr(Vec3.atCenterOf(pedestal.getBlockPos())) > sq(Math.min(BODY_DISTANCE, TrophyPedestalsClientConfig.DISPLAY_DISTANCE.get() * farther))) {
@@ -819,14 +832,14 @@ public final class PedestalRenderer implements BlockEntityRenderer<PedestalBlock
         state.lens = state.trophy ? null : LensLooks.lens(pedestal);
         state.lensEffects = state.lens != null && LensLooks.effects();
         if (state.lens != null) {
-            PedestalRarity light = LensLooks.light(state.lens, pedestal, pedestal.getLevel().getGameTime() + partialTicks);
+            PedestalRarity light = LensLooks.light(state.lens, pedestal, clock(pedestal.getLevel(), partialTicks));
             if (light != null) state.rarity = light;
             if (held != null && state.lens == Lens.APPRAISAL) state.rarity = held.light;
         }
         state.effects = flourishes(pedestal);
         state.showcaseLight = pedestal.light();
         state.effect = ranked ? PedestalEffects.of(state.rarity) : null;
-        float time = pedestal.getLevel().getGameTime() + partialTicks;
+        float time = clock(pedestal.getLevel(), partialTicks);
         state.lensFade = state.lensEffects ? lensFade(pedestal, state.effects, time) : 0.0F;
         BlockPos pos = pedestal.getBlockPos();
         state.size = pedestal.glass() ? 1.0F : pedestal.scale();
