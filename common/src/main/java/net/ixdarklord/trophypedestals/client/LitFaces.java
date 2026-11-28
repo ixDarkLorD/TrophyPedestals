@@ -335,6 +335,10 @@ final class LitFaces {
             Finder finder = this.searching.get(key);
             if (finder == null || this.stale.contains(key)) {
                 // a block changed since this search began, or there was none: start over from here
+                if (finder == null && this.searching.size() >= MOST_KEPT) {
+                    this.searching.clear();
+                    this.stale.clear();
+                }
                 finder = new Finder(level, new Faces(x, y, z, now), this.range, this.mostFaces, this.lowest, this.size).finest(this.finest);
                 this.searching.put(key, finder);
                 this.stale.remove(key);
