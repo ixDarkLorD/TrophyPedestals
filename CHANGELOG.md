@@ -1,6 +1,15 @@
 # Changelog
 This file is for listing all the changes to this project
 
+## v0.4.2 Release | Nov 29, 2026
+### 🔧 Changes
+- Mobs show at a more even size on pedestals and trophy items. Pigs, spiders, bees and similar mobs are no longer oversized, while some mobs, such as cows and chickens, show bigger than before. Bosses and other huge mobs are unchanged.
+
+### 🐛 Fixes
+- Spinning displays and other pedestal animations stay smooth on servers and worlds that have run for a long time.
+- Trophy items and JEI no longer keep mobs from a world you've left in memory.
+- Pedestal lighting no longer keeps piling up unfinished work as you move around.
+
 ## v0.4.1 Release | Nov 26, 2026
 ### ✨ New Features
 - **Mob display sizes:** resource packs can set how big each mob shows on a pedestal and on its trophy item, with a size multiplier, a fixed size and a height offset per mob. Mods can set them too, with `TrophyEvents.MOB_DISPLAY_SIZES`.
