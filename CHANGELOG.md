@@ -1,6 +1,10 @@
 # Changelog
 This file is for listing all the changes to this project
 
+## v0.4.3 Release | Dec 5, 2026
+### 🐛 Fixes
+- Player statues show the player's cape and the outer layer of their skin (hat, jacket, sleeves and trousers).
+
 ## v0.4.2 Release | Nov 29, 2026
 ### 🔧 Changes
 - Mobs show at a more even size on pedestals and trophy items. Pigs, spiders, bees and similar mobs are no longer oversized, while some mobs, such as cows and chickens, show bigger than before. Bosses and other huge mobs are unchanged.

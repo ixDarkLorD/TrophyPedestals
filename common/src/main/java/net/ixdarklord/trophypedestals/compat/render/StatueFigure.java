@@ -8,12 +8,14 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.RemotePlayer;
+import net.minecraft.client.resources.SkinManager;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -61,11 +63,52 @@ public final class StatueFigure extends RemotePlayer {
     }
 
     @Override
+    public boolean isCapeLoaded() {
+        return getCloakTextureLocation() != null;
+    }
+
+    @Override
+    public @Nullable ResourceLocation getCloakTextureLocation() {
+        return texture(MinecraftProfileTexture.Type.CAPE);
+    }
+
+    @Override
+    public boolean isElytraLoaded() {
+        return getElytraTextureLocation() != null;
+    }
+
+    @Override
+    public @Nullable ResourceLocation getElytraTextureLocation() {
+        return texture(MinecraftProfileTexture.Type.ELYTRA);
+    }
+
+    private @Nullable ResourceLocation texture(MinecraftProfileTexture.Type type) {
+        if (skinOf == null) return null;
+        SkinManager skins = Minecraft.getInstance().getSkinManager();
+        MinecraftProfileTexture texture = skins.getInsecureSkinInformation(skinOf).get(type);
+        return texture == null ? null : skins.registerTexture(texture, type);
+    }
+
+    @Override
     public String getModelName() {
         if (skinOf == null) return super.getModelName();
         MinecraftProfileTexture skin = Minecraft.getInstance().getSkinManager().getInsecureSkinInformation(skinOf).get(MinecraftProfileTexture.Type.SKIN);
         String model = skin == null ? null : skin.getMetadata("model");
         return model == null ? "default" : model;
+    }
+
+    @Override
+    public boolean isModelPartShown(PlayerModelPart part) {
+        return true;
+    }
+
+    void settleCape() {
+        xCloakO = xo;
+        yCloakO = yo;
+        zCloakO = zo;
+        xCloak = getX();
+        yCloak = getY();
+        zCloak = getZ();
     }
 
     private void wear(CompoundTag tag, String key, EquipmentSlot[] slots) {
