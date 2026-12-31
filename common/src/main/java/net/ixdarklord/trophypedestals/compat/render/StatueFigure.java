@@ -13,6 +13,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ResolvableProfile;
 import org.jetbrains.annotations.Nullable;
@@ -50,6 +51,20 @@ public final class StatueFigure extends RemotePlayer implements PosedFigure {
     @Override
     public PlayerSkin getSkin() {
         return skinOf == null ? super.getSkin() : Minecraft.getInstance().getSkinManager().getInsecureSkin(skinOf);
+    }
+
+    @Override
+    public boolean isModelPartShown(PlayerModelPart part) {
+        return true;
+    }
+
+    void settleCape() {
+        xCloakO = xo;
+        yCloakO = yo;
+        zCloakO = zo;
+        xCloak = getX();
+        yCloak = getY();
+        zCloak = getZ();
     }
 
     private void wear(CompoundTag tag, String key, EquipmentSlot[] slots) {
